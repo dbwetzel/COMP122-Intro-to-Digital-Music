@@ -1036,11 +1036,6 @@ const testBeatLibrary = [
 
 let jsonData = []; // beat library as JSON
 
-// add the metronome
-let metroDiv = document.getElementById("metronome");
-metroDiv.style = "position:relative;";
-let metro = new p5(metroGUI, metroDiv);
-
 // add the main controller
 let controllerDiv = document.getElementById("controller");
 let beatControl = new p5(beatsGUI, controllerDiv);

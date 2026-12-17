@@ -25,7 +25,7 @@
   },
   {
     "name": "Polyrhythm 3-4-5",
-    "tempo": "120",
+    "tempo": "112",
     "beats": [
       {
         "label": "Three",
@@ -49,7 +49,7 @@
   },
   {
     "name": "Shuffle",
-    "tempo": "120",
+    "tempo": "108",
     "beats": [
       {
         "label": "Kick",

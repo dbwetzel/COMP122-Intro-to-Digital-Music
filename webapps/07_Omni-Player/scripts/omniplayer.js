@@ -71,7 +71,7 @@ getJsonFromUrl("JSON/simplePlayer.json").then((data) => {
   if (data) {
     // console.log("JSON data:", data);
     // You can now work with the 'data' object
-    if (checkSimpleObj(data)) {
+    if (checkObject(data, "simple")) {
       console.log("data looks OK");
       //jsonData = data;
       sp.setLibrary(data);
@@ -84,15 +84,39 @@ getJsonFromUrl("JSON/simplePlayer.json").then((data) => {
   }
 });
 
-function checkSimpleObj(obj) {
-  // is this a valid simplePlayer library?
-  let flag = false;
-  if (obj.hasOwnProperty("samples") && obj.hasOwnProperty("buttons")) {
-    flag = true;
+getJsonFromUrl("JSON/synths.json").then((data) => {
+  if (data){
+    console.log("JSON synth data: ", data);
+    if(checkObject(data, "synth")){
+      console.log("synth library looks OK");
+      // add synths to menusak
+    }
   }
-  // console.log(obj);
-  return flag;
-}
+})
+
+let beatsDiv = document.getElementById("beats");
+let beatControl = new p5(beatsGUI, beatsDiv);
+// hand the test library to the controller module
+//beatControl.setLibrary(structuredClone(testBeatLibrary));
+beatControl.setMetro(metro); // connect the controller to the metro
+
+// find the div for the individual beat patterns
+let beatPartDiv = document.getElementById("beatParts");
+// hand the div reference to the controller
+beatControl.setPartsDiv(beatPartDiv);
+
+getJsonFromUrl("JSON/beats.json").then((data) => {
+  if (data){
+    console.log("JSON synth data: ", data);
+    if(checkObject(data, "beats")){
+      console.log("beats library looks OK");
+      // add beats to beat section
+        beatControl.setLibrary(data); // load the library
+        beatControl.setMenu(); // update the pattern set menu
+    }
+  }
+})
+
 
 async function getJsonFromUrl(url) {
   // generic function to get json data from the server
@@ -108,4 +132,58 @@ async function getJsonFromUrl(url) {
     //console.error("Error fetching JSON:", error);
     return null; // Or handle the error as appropriate
   }
+}
+
+function checkObject(obj, _type){
+  // is this a valid library?
+  let flag = false
+  switch(_type){
+    case "simple" :
+      if (obj.hasOwnProperty("samples") && obj.hasOwnProperty("buttons")) {
+        flag = true;
+      }
+      break;
+    case "sampler" :
+      break;
+    case "synth" :
+      if(Array.isArray(obj) && obj.length > 0){
+        for(let i = 0; i < obj.length; i++){
+          if(obj[i].hasOwnProperty("settings")){
+            if(obj[i].settings.hasOwnProperty("oscillator") &&
+    obj[i].settings.hasOwnProperty("envelope")) {
+              flag = true;
+            }
+          }
+        }
+      }
+      break;
+    case "beats" :
+      if(Array.isArray(obj) && obj.length > 0){
+        for(let i = 0; i < obj.length; i++){
+          if(obj[i].hasOwnProperty("beats")){
+            flag = true;
+          }
+        }
+      }
+      break;
+    case "sequences" :
+      if(Array.isArray(obj) && obj.length > 0){
+        for(let i = 0; i < obj.length; i++){
+          if(obj[i].hasOwnProperty("sequence")){
+            flag = true;
+          }
+        }
+      }
+      break;
+    case "markov" :
+      if(Array.isArray(obj) && obj.length > 0){
+        for(let i = 0; i < obj.length; i++){
+          if(obj[i].hasOwnProperty("pitchSet")){
+            flag = true;
+          }
+        }
+      }
+      break;
+  }            
+  return flag; 
 }
