@@ -127,6 +127,7 @@ getJsonFromUrl("JSON/markov.json").then((data) => {
       // add graphs to markov section
       for(let i = 0; i < data.length; i++){
         let div = document.createElement("div");
+        div.style = "position:relative; display:flex; padding:2px";
         let player = new p5(mPlayer, div);
         player.setGraph(data[i]);
         markovDiv.appendChild(div);

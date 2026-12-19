@@ -922,7 +922,7 @@ var mPlayer = (p) => {
   var name = "default"
   var graph = {}
   var pNodes = [], rNodes = []
-  var playButton;
+  var playButton, volSlider;
   var pitch = "C4", rhythm = "4n"; // defaults
   var toneLoop = null;
   var noteLength = "legato";
@@ -930,6 +930,7 @@ var mPlayer = (p) => {
   var displayPitch = null, displayRhythm = null;
   var nextPindex = null, nextRindex = null;
   var delay; // Timer for animation
+  var synthMenu
   
   p.setGraph = function(_graph){
     graph = _graph;    
@@ -965,9 +966,9 @@ var mPlayer = (p) => {
           dur = rhythm;
       }
       
-      //let v = p.getVol();
+      let v = p.getVol();
       // add volume slider and reinstate this
-      let v = 1; // for now
+      // let v = 1; // for now
       
       // let instr = p.getInst();
       instrument.triggerAttackRelease(pitch, dur, time, v);
@@ -994,12 +995,22 @@ var mPlayer = (p) => {
   
   p.setup = function(){
     let player = p.createCanvas(500, 100);
-    playButton = new mPlayButton(p, 40, 60);
+    synthMenu = p.createSelect();
+    synthMenu.class("menu");
+    synthMenu.option("default synth", 0);
+    synthMenu.position(p.width - 150, 4); 
+    playButton = new mPlayButton(p, 30, 60);
     delay = new mTimer(p, 250); // new delay timer for 1 8n @120bpm
+    volSlider = new mSlider(p, 66, 35);
   }
   
   p.draw = function(){
     p.background("lightblue");
+    p.stroke("darkblue");
+    p.noFill();
+    p.rect(0, 0, p.width, p.height);
+    p.noStroke();
+    p.fill(40);
     pNodes = Object.keys(graph.pitchSet.matrix);
     rNodes = Object.keys(graph.rhythmSet.matrix);
 
@@ -1060,7 +1071,7 @@ var mPlayer = (p) => {
         p.fill("black");
       }
       p.rect(40 + (i * 30), 0, 25, 25, 5);
-      p.fill("white")
+      p.fill("white");
       p.text(transitions[i], 40 + (i * 30), 0);
     }
     //p.text(transitions, 50, 0)
@@ -1069,6 +1080,13 @@ var mPlayer = (p) => {
 
     
     playButton.display();
+    volSlider.display();
+
+    if(p.mouseIsPressed){
+      volSlider.clicked(p.mouseX, p.mouseY)
+    } else{
+      volSlider.c = p.color("#acacac");
+    }
   }
   
   p.mousePressed = function(){
@@ -1115,6 +1133,10 @@ var mPlayer = (p) => {
     }
     return [state, edge]; // return the value chosen for the loop
   };
+
+  p.getVol = function(){
+    return volSlider.val; // default volume
+  }
 }
 
 class mMatrixSelect {
@@ -1235,7 +1257,8 @@ class mSlider {
     this.x = X;
     this.y = Y;
     this.val = 1; // slider value
-    this.pos = 50;
+    this.pos = 0;
+    this.c = this.p.color("#acacac");
   }
   
   position(_x, _y){
@@ -1243,22 +1266,39 @@ class mSlider {
     this.y = _y;
   }
 
+  clicked(_x, _y){
+    let xDist = this.p.abs(_x - this.x);
+    let yDist = _y - this.y;
+    let flag = false;
+    if(xDist < 10 && yDist < 50 && yDist > 0){
+      this.c = "red";
+      this.pos = yDist;
+      this.val = this.p.map(this.pos, 0, 50, 1, 0);
+      flag = true;
+    } else {
+      this.c = this.p.color("#acacac");
+       flag = false;
+    }
+     return flag;
+  }
+
   display() {
     this.p.push();
     this.p.translate(this.x, this.y);
     this.p.stroke(0);
     this.p.strokeWeight(5);
-    this.p.line(-50, 0, 50, 0);
+    this.p.line(0, -5, 0, 50);
     this.p.strokeWeight(1);
     this.p.noStroke();
     this.p.fill(0);
     this.p.textSize(12);
     this.p.textAlign(this.p.CENTER);
-    this.p.text("volume", 0, 20);
-    this.p.fill("#4caf50"); //fader color
+    //this.p.text("volume", 0, 20);
+    this.p.fill(this.c); //fader color
     this.p.rectMode(this.p.CENTER);
     //this.pos = this.p.map(this.val, 0, 1, -50, 50)
-    this.p.rect(this.pos, 0, 10, 40);
+    this.p.rect(0, this.pos, 20, 10);
+   // this.p.text(this.val, -5, -10);
     this.p.pop();
   }
 

@@ -102,7 +102,7 @@
 .menu {
   cursor: pointer;
   border-radius: 8px;
-  padding: 5px 5px;
+  padding: 3px 3px;
   background-color: var(--color-gray-medium);
   color: white;
 }
@@ -134,7 +134,7 @@
 
 .input {
   border-radius: 5px;
-  padding: 5px 5px;
+  padding: 3px 4px;
   background-color: var(--color-gray-medium);
   color: white;
 }
