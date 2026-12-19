@@ -117,6 +117,26 @@ getJsonFromUrl("JSON/beats.json").then((data) => {
   }
 })
 
+let markovDiv = document.getElementById("markov");
+
+getJsonFromUrl("JSON/markov.json").then((data) => {
+  if (data){
+    // console.log("JSON markov data: ", data);
+    if(checkObject(data, "markov")){
+      console.log("markov library looks OK");
+      // add graphs to markov section
+      for(let i = 0; i < data.length; i++){
+        let div = document.createElement("div");
+        let player = new p5(mPlayer, div);
+        player.setGraph(data[i]);
+        markovDiv.appendChild(div);
+        for (const child of div.children) {
+          child.style.visibility = "visible";
+        }
+      }
+    }
+  }
+})
 
 async function getJsonFromUrl(url) {
   // generic function to get json data from the server
@@ -180,6 +200,8 @@ function checkObject(obj, _type){
         for(let i = 0; i < obj.length; i++){
           if(obj[i].hasOwnProperty("pitchSet")){
             flag = true;
+          } else {
+            flag = false;
           }
         }
       }
