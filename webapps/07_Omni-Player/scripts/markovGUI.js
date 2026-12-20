@@ -926,11 +926,12 @@ var mPlayer = (p) => {
   var pitch = "C4", rhythm = "4n"; // defaults
   var toneLoop = null;
   var noteLength = "legato";
-  var instrument = null;
+  var instrument = new Tone.PolySynth(Tone.Synth).toDestination();
   var displayPitch = null, displayRhythm = null;
   var nextPindex = null, nextRindex = null;
   var delay; // Timer for animation
-  var synthMenu
+  var synthMenu;
+  var synthLib = null;
   
   p.setGraph = function(_graph){
     graph = _graph;    
@@ -939,8 +940,6 @@ var mPlayer = (p) => {
     displayPitch = pitch;
     displayRhythm = rhythm;
     
-    instrument = new Tone.PolySynth(Tone.Synth).toDestination();
-
     if (toneLoop) {
       toneLoop.stop(); // if the loop already exists, stop it
       toneLoop.dispose();
@@ -993,6 +992,31 @@ var mPlayer = (p) => {
     toneLoop.state = "stopped";
   }
   
+  p.setSynthLibrary = function(_lib){
+    synthLib = _lib; // hand a reference to global patch library;
+    if (synthMenu) {
+      synthMenu.remove(); // kill it!
+    } // and make a new one ...
+    synthMenu = p.createSelect();
+    synthMenu.class("menu");
+    synthMenu.position(p.width - 150, 4); 
+
+    for(let i = 0; i < _lib.length; i++){
+      console.log("mPlayer loading synth " + _lib[i].patch);
+      synthMenu.option(_lib[i].patch, i);
+    }
+    synthMenu.changed(p.loadSynth);
+  }
+
+  p.loadSynth = function(){
+    //console.log("load synth " + synthMenu.selected());
+    let i = synthMenu.selected();
+    if(synthLib){
+      instrument.set(synthLib[i].settings); 
+    }
+    
+  }
+
   p.setup = function(){
     let player = p.createCanvas(500, 100);
     synthMenu = p.createSelect();

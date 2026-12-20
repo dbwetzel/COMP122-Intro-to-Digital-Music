@@ -1,3 +1,9 @@
+// musical object players that can play individual patterns asynchronusly and simultaneously
+// each has its own synth:
+const samplePlayers = [];
+const sequencePlayers = [];
+const markovPlayers = [];
+
 /** generate custom QR code leading to the hosted page (wherever it is) */
 console.log(parent.location.href);
 let qrLink = document.getElementById("QRLink");
@@ -43,6 +49,52 @@ metromenu.addEventListener('click', ()=>{
     //metro.style = "position:relative;";
   }
 })
+
+// Load default synth
+const defaultSynth = {
+  patch : "Default Synth",
+  type : "Synth",
+  settings : {
+    // default synth patch
+    volume: 0,
+    detune: 0,
+    portamento: 0,
+    envelope: {
+      attack: 0.005,
+      attackCurve: "linear",
+      decay: 0.1,
+      decayCurve: "exponential",
+      release: 1,
+      releaseCurve: "exponential",
+      sustain: 0.3,
+    },
+    oscillator: {
+      partialCount: 0,
+      partials: [],
+      phase: 0,
+      type: "triangle",
+    }
+  }
+}
+const patchLibrary = []; // synth patch library
+patchLibrary.push(defaultSynth); // start with default
+
+getJsonFromUrl("JSON/synths.json").then((data) => {
+  // append data from json file to patch library
+  if (data){
+    // console.log("JSON markov data: ", data);
+    if(checkObject(data, "synth")){
+      console.log("synth library looks OK");
+      // add graphs to markov section
+      for(let i = 0; i < data.length; i++){
+        // console.log(data[i].patch);
+        patchLibrary.push(data[i]);
+      }
+      console.log(patchLibrary)
+    }
+  }
+})
+
 
 // add the simple player
 let simplePlayerDiv = document.getElementById("simplePlayer");
@@ -94,6 +146,8 @@ getJsonFromUrl("JSON/synths.json").then((data) => {
   }
 })
 
+// Beat pattern player
+
 let beatsDiv = document.getElementById("beats");
 let beatControl = new p5(beatsGUI, beatsDiv);
 // hand the test library to the controller module
@@ -117,6 +171,8 @@ getJsonFromUrl("JSON/beats.json").then((data) => {
   }
 })
 
+// Markov player
+
 let markovDiv = document.getElementById("markov");
 
 getJsonFromUrl("JSON/markov.json").then((data) => {
@@ -129,15 +185,22 @@ getJsonFromUrl("JSON/markov.json").then((data) => {
         let div = document.createElement("div");
         div.style = "position:relative; display:flex; padding:2px";
         let player = new p5(mPlayer, div);
+        markovPlayers.push(player);
         player.setGraph(data[i]);
         markovDiv.appendChild(div);
         for (const child of div.children) {
           child.style.visibility = "visible";
         }
+        if(patchLibrary.length > 1){
+          // console.log("load synth library to mPlayer " + i);
+          player.setSynthLibrary(patchLibrary);
+        }
       }
     }
   }
 })
+
+// general purpose function for fetching JSON data for each instrument
 
 async function getJsonFromUrl(url) {
   // generic function to get json data from the server
