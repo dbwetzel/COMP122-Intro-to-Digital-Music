@@ -171,7 +171,35 @@ getJsonFromUrl("JSON/beats.json").then((data) => {
   }
 })
 
-// Markov player
+// Sequence Players
+
+let sequenceDiv = document.getElementById("sequences");
+getJsonFromUrl("JSON/sequences.json").then((data) => {
+  if (data){
+    // console.log("JSON markov data: ", data);
+    if(checkObject(data, "sequences")){
+      console.log("sequence library looks OK");
+      // add graphs to sequences section
+      for(let i = 0; i < data.length; i++){
+        let div = document.createElement("div");
+        div.style = "position:relative; display:flex; padding:2px";
+        let player = new p5(seqPlayer, div);
+        sequencePlayers.push(player);
+        player.setObj(data[i]);
+        sequenceDiv.appendChild(div);
+        for (const child of div.children) {
+          child.style.visibility = "visible";
+        }
+        if(patchLibrary.length > 1){
+          // console.log("load synth library to mPlayer " + i);
+          // player.setSynthLibrary(patchLibrary);
+        }
+      }
+    }
+  }
+})
+
+// Markov players
 
 let markovDiv = document.getElementById("markov");
 
