@@ -19,6 +19,7 @@ const seqPlayer = p => {
   var enabled = true; // only play if within view
   var LButton, AButton, SButton, OctupButton, OctdnButton, PButton;
   let cnv = null; // P5 canvas
+  let loopEnd = null;
 
   p.setObj = function(_obj){
     obj = _obj; // receive object from sequences.js script
@@ -102,8 +103,27 @@ const seqPlayer = p => {
     OctdnButton.style("background-color: #cfcfcf;");
   }
 
+  p.mousePressed = function(){
+    if(enabled && playButton.clicked(p.mouseX, p.mouseY)){
+      if(part.state == "started"){
+        // kill
+        part.dispose();
+        timerGUI.dispose();
+        proll.stop();
+        playButton.playing = false;
+        playing = false;
+        looping = false;
+        LButton.style("background-color: #cfcfcf;");
+      } else {
+        playButton.playing = true; 
+        p.play(); 
+      }
+    }
+  }
+
   p.controlButtons = function(){
     //invisible play button over playButton
+    /*
     let PBstyle = "width: 45px; height: 45px; border-radius: 40px;";
     PBstyle += "background-color: Transparent; border-style: none;"
     PButton = p.createButton("");
@@ -111,7 +131,7 @@ const seqPlayer = p => {
     PButton.style(PBstyle);
     PButton.mousePressed(() => {
       if(enabled){
-        console.log("play button");
+        // console.log("play button");
         if(part.state == "started"){
           part.dispose();
           timerGUI.dispose();
@@ -119,6 +139,7 @@ const seqPlayer = p => {
         p.play();
       }
     });
+    */
     let style = "width: 35px; height:35px; "
     style += "border: 4px solid #606060;"
     style += "border-radius: 10px;"
@@ -133,16 +154,28 @@ const seqPlayer = p => {
       if(enabled){
        if(looping){
           looping = false;
+          if(part.state === "started"){
+            Tone.getTransport().schedule((time)=>{
+              part.stop();
+              timerGUI.stop(); 
+              proll.stop();
+              playing = false;
+            }, loopEnd);
+            // part.set({loop: false});
+            // timerGUI.set({loop: false});
+            // console.log(part.state);
+            
+          }
           LButton.style("background-color: #cfcfcf;");
           console.log("Looping: " + looping);
-          part.loop = false;
-          timerGUI.loop = false;
         } else {
           looping = true;
-          timerGUI.loop = true;
+          if(part.state === "started"){
+             part.loop = true; 
+             timerGUI.loop = true; 
+          }          
           LButton.style("background-color: #febc17;"); 
           console.log("Looping: " + looping);
-          part.loop = true;
         } 
       }
     });
@@ -262,10 +295,12 @@ const seqPlayer = p => {
       //p.text(obj.duration, 20, 5);
       proll.display(obj.loop, obj.sequence, velocity);
     }
-    //playTimer.display(); // progress display
+    // playTimer.display(); // progress display
     playTimer.isFinished(); // double check the timer
-    proll.isFinished();
+    proll.isFinished(); // drive the cursor
     playButton.display(); // play button
+    playButton.playing = playing;
+
     //loopButton.display("L", looping); // loop button
     //augButton.display("A", augmented); // augmentation button
     // shift8nButton.display("+8n", shifted); // 8n shift button
@@ -299,10 +334,8 @@ const seqPlayer = p => {
     playing = true;
     if(Tone.Transport.state == "stopped"){
       Tone.Transport.start();
-//      let pB = document.getElementById("powerButton");
-//      pB.click();
     }
-
+  
     let t;
     if(onNext == "m"){
       t = p.nextMeasure();
@@ -310,7 +343,7 @@ const seqPlayer = p => {
       t = p.nextBeat(shifted);
     }
 
-
+    let count = 0;
     part = new Tone.Part(((time, note) => {
         // the notes given as the second element in the array
         // will be passed in as the second argument 
@@ -319,24 +352,44 @@ const seqPlayer = p => {
         d = Tone.Time(note.dur).toSeconds() * 2;
       }
       instrument.triggerAttackRelease(Tone.Frequency(note.pitch).transpose(obj.octave * 12), d, time, velocity);
-  
-      }), obj.sequence).start(t);
-    console.log("start sequence");
-    part.loopEnd = obj.loop;
-    timerGUI = new Tone.Part(((time, setTime) =>{
-      let d = setTime.dur
-      if(augmented){
-        d *= 2;
+      count ++;
+      //console.log(count);
+      if(count === obj.sequence.length){
+          console.log("sequence end");
       }
-      //Tone.draw() ??
-      Tone.Draw.schedule(function(){
-        //this callback is invoked from a requestAnimationFrame
-        //and will be invoked close to AudioContext time
-        playTimer.start(d);
+
+      }), obj.sequence).start(t);
+    // console.log("start sequence " + obj.sequence.length + " notes"); 
+    part.loopEnd = obj.loop;
+    
+    let loopCount = 0;
+    timerGUI = new Tone.Part(((time, setTime) =>{
+      
+      if(setTime.point === "start"){
+        let d = setTime.dur;
+        loopCount++; // how many iterations?
+        // keep track for ending loops cleanly
+        if(augmented){
+          d *= 2;
+        }
         proll.start(d);
-      }, time);
+        // console.log("d: " + d);
+        //console.log(Tone.getTransport().seconds);
+        loopEnd = Tone.getTransport().toSeconds(t) + (d * loopCount) - 0.001;
+        // console.log("loopEnd: " + loopEnd);
+      } else {
+        console.log("loop end");
+        playing = false;
+        part.stop();
+
+      } 
       //console.log("playTimer dur: " + setTime.dur);
-    }), [{"time" : 0, "dur" : part.loopEnd}]).start(t);
+    }), [{"time" : 0, "dur" : part.loopEnd, "point" : "start"}, {"time" : part.loopEnd, "dur" : part.loopEnd, "point" : "end"}]).start(t);
+    
+    // find the Transport location for the end of the loop
+    loopEnd = Tone.getTransport().toSeconds(t) + Tone.getTransport().toSeconds(obj.loop);
+    // loopEnd = Tone.TransportTime().toBarsBeatsSixteenths(loopEnd);
+    console.log("loopEnd: " + loopEnd);
     
     timerGUI.loopEnd = part.loopEnd;
 
@@ -354,6 +407,7 @@ const seqPlayer = p => {
     }
 
   }
+
   p.noLoop = function(){
     looping = false;
     part.loop = false;
@@ -404,299 +458,3 @@ const seqPlayer = p => {
 
 }
 
-class PlayButton {
-  constructor(_p, _x, _y){
-    this.p = _p; // P5 object reference
-    this.x = _x;
-    this.y = _y;
-    this.w = 50;
-    this.col = this.p.color("#4caf50");
-    this.playing = false;
-    this.s = 0.8;
-  }
-
-  display(){
-    this.p.push();
-    this.p.translate(this.x, this.y);
-    this.p.scale(this.s);
-    this.p.fill("#fde4a9");
-    this.p.stroke("#5d0024");
-    this.p.strokeWeight(4);
-    if(this.playing){
-      this.p.rectMode(this.p.CENTER);
-      this.p.rect(-this.w/4, 0, this.w/4, 40);     
-      this.p.rect(this.w/4, 0, this.w/4, 40);    
-      this.col = this.p.color("#4caff0");
-    } else {
-
-      this.p.ellipse(0, 0, this.w);
-      //this.p.triangle(this.w/2, 0, -this.w/2, -this.w/2, -this.w/2, this.w/2);
-      this.p.stroke(0, 150, 0);
-      this.p.strokeJoin(this.p.ROUND);
-      this.p.fill(this.col);
-      this.p.beginShape();
-      this.p.vertex((this.w/2 * 0.7), 0);
-      let x = this.p.cos(this.p.PI - 1) * (this.w/2 * 0.75);
-      let y = this.p.sin(this.p.PI - 1) * (this.w/2 * 0.75);
-      this.p.vertex(x, y);
-      x = this.p.cos(this.p.PI + 1) * this.w/2 * 0.75;
-      y = this.p.sin(this.p.PI + 1) * this.w/2 * 0.75;
-      this.p.vertex(x, y);
-      this.p.endShape(this.p.CLOSE);
-      this.p.textAlign(this.p.CENTER, this.p.CENTER);
-      this.p.noStroke();
-      this.p.fill(0, 150, 0);
-      this.p.text("P", -2, 1);
-      this.col = this.p.color("#4caf50");
-    }
-    this.p.pop();
-  }
-}
-
-class PlayTimer {
-  constructor(_p, _x, _y){
-    this.p = _p;
-    this.x = _x;
-    this.y = _y;
-    this.d = 48;
-    this.col = this.p.color(190);
-    this.playing = false;
-    this.time = 0;
-    this.elapsedTime = 0;
-    this.startTime = 0;
-  }
-
-  start(time){
-    this.time = time * 1000; // set the timer (convert seconds to msec)
-    this.startTime = this.p.millis(); // get current clock time
-    this.playing = true;
-  }
-
-  isFinished(){
-    this.elapsedTime = this.p.millis() - this.startTime; //time now v time started
-    if(this.elapsedTime > this.time){
-      this.playing = false; // time's up!
-      this.elapsedTime = 0; // reset to 0;
-      this.startTime = 0;
-      this.time = 0;
-    }
-    else this.playing = true;
-  }
-
-  display(){
-    this.p.push();
-    this.p.translate(this.x, this.y);
-    this.p.scale(0.8);
-    this.p.fill(this.col);
-//    this.p.text(this.elapsedTime, 0, 0)
-    let progress = this.elapsedTime / this.time * this.p.TWO_PI;
-    this.p.stroke(100);
-    this.p.ellipse(0, 0, this.d * 1.02);
-    this.p.stroke(255);
-    this.p.fill(120);
-    this.p.arc(0, 0, this.d, this.d, 0, progress, this.p.PIE);
-    this.p.pop();
-  }
-}
-
-class OctaveButton {
-  constructor(_p, _x, _y, _dir){
-    this.p = _p;
-    this.x = _x;
-    this.y = _y;
-    this.dir = _dir;
-    this.w = 35;
-    this.bgcol = this.p.color(190);
-    this.acol = this.p.color(120);
-    
-  }
-
-  display(o){
-    this.p.push();
-    this.p.translate(this.x, this.y);
-    this.p.scale(0.8);
-    this.label = "+8ve"
-    this.colors = ["red", "orange", "yellow", "green", "blue", "purple", "indigo"];
-    this.p.fill(this.bgcol);
-    this.p.rectMode(this.p.CENTER);
-    this.p.strokeWeight(5);
-    this.p.rect(0, 0, this.w, this.w, this.w/4);
-//    this.p.fill(this.acol);
-    this.p.fill(this.colors[o+3]);
-    this.p.strokeWeight(1);
-    switch(this.dir){
-      case "up" : 
-      this.p.triangle(0, -this.w/4, -this.w/4, this.w/4, this.w/4, this.w/4);
-      //this.p.rotate(0);
-        this.label = "+8v"
-        break;
-      case "down" :
-        //this.p.rotate(this.p.PI);
-        this.p.triangle(0, this.w/4, -this.w/4, -this.w/4, this.w/4, -this.w/4);
-        this.label = "-8v"
-        break;
-      default :
-        this.p.rotate(0);
-    }
-    this.p.textAlign(this.p.CENTER, this.p.CENTER);
-    this.p.textSize(12);
-    this.p.fill(0)
-    //this.p.text(this.label, 0, 0)
-    this.p.pop();
-  }
-}
-
-class LoopButton{
-  constructor(_p, _x, _y){
-    this.p = _p; //P5 instance context
-    this.x = _x;
-    this.y = _y;
-    this.w = 35;
-    this.bgcol = this.p.color(190);
-    this.acol = this.p.color(100);
-
-  }
-  display(label, flag){
-    if(flag){
-      this.bgcol = this.p.color("#febc17");
-      this.acol = this.p.color('#5d0024');
-    }
-    else{
-      this.bgcol = this.p.color(190);
-      this.acol = this.p.color(100);
-    }
-    this.p.push();
-    this.p.translate(this.x, this.y);
-    this.p.scale(0.8);
-    this.p.fill(this.bgcol);
-    this.p.rectMode(this.p.CENTER);
-    this.p.strokeWeight(5);
-    this.p.rect(0, 0, this.w, this.w, this.w/4);
-    this.p.fill(this.acol);
-    this.p.textAlign(this.p.CENTER, this.p.CENTER);
-    this.p.textSize(16);
-    this.p.text(label, 0, 0);
-    this.p.pop();
-  }
-}
-
-class PianoRoll {
-  constructor(_p, _x, _y, _w, _h){
-    this.p = _p;
-    this.x = _x;
-    this.y = _y;
-    this.w = _w;
-    this.h = _h;
-    this.col = this.p.color("#4caf50");
-    this.obj = {};
-    this.cursor = 0; // start playhead cursor at 0
-    this.playing = false;
-    this.time = 1; // don't divide by 0!
-    this.elapsedTime = 0;
-    this.startTime = 0;
-  }
-
-  display(dur, seq, vel){
-    this.p.push();
-    this.p.translate(this.x, this.y);
-    this.p.fill(210, 110); // pale grey, translucent
-    this.p.rect(0, 0, this.w, this.h, 5); //bounding rectangle
-    let d = Tone.Time(dur).toSeconds();
-    let measure = Tone.Time("1m").toSeconds(); // calculate 1m for current tempo
-    let sixteenth = Tone.Time("16n").toSeconds(); // calculate 1 16th note
-    let window = this.w;
-    let barline = this.w / 2; // width of measure marker in px
-    let num_measures = 2; // show 2 measures by default
-
-    if (d > measure){
-      // scale to window 
-      num_measures = Math.trunc(d/measure);
-      if(d % measure > 0){
-        num_measures++; // pad out to whole number of measures
-      }
-      window = d/measure * this.w / num_measures;
-      barline = this.w / num_measures;
-
-    } else {
-      // fit sequence to grid
-      window = d/measure * this.w;
-      num_measures = 1;
-      barline = this.w;
-    }
-//    this.p.fill(222, 255, 222, 110); // pale green, translucent
-//rgba(254,188,23,255)
-    this.p.fill('#ffe4a2'); // pale yellow
-    this.p.rect(0, 0, window, this.h, 5); //note window
-    for(let i = 0; i < num_measures; i++){
-      //barlines
-      this.p.textSize(8)
-      this.p.noStroke();
-      this.p.fill(100)
-      this.p.text("m." + (i +1), i * barline + 2, 2)
-      this.p.stroke(150);
-      this.p.line(i * barline, 0, i * barline, this.h);
-    }
-    //draw notes
-    let low = 56; // default low note for vertical scaling purposes
-    let high = 80; // default high note
-    if(Array.isArray(seq)){
-      for(let i = 0; i < seq.length; i++){
-        let pit = Tone.Frequency(seq[i].pitch).toMidi();
-        if(pit < low){
-          low = pit; // set new low
-        } else if (pit > high){
-          high = pit; // set new high pitch
-        }
-      }
-    }
-    let r = 160;
-    let g = 20;
-    let b = 79;
-    let tr = 50 + (125 * vel); 
-    this.p.fill(r, g, b, tr);// velocity could affect this
-//    this.p.fill("#a0144faf");// velocity could affect this
-    this.p.noStroke();
-    if(Array.isArray(seq)){
-      for(let i = 0; i < seq.length; i++){
-        //this.p.fill(0);
-        let pit = Tone.Frequency(seq[i].pitch).toMidi();
-        let t = Tone.Time(seq[i].time).toSeconds();
-//        let x = this.p.map(t, 0, d, 2, this.w -10);//horizontal scaling
-        let x = this.p.map(t, 0, d, 2, window);//horizontal scaling
-/** find lowest note and highest note in sequence first and use those values here */
-        let y = this.p.map(pit, high, low, 5, this.h - 8);
-//        let l = (Tone.Time(seq[i].dur).toSeconds()/d * this.w) * .9;
-        let l = (Tone.Time(seq[i].dur).toSeconds()/d * window) * .9; // note length
-//        this.p.rect(10 + i * 15, y, 10, 2);
-        this.p.noStroke();
-        this.p.rectMode(this.p.CORNER);
-        this.p.rect(x, y, l, this.h/12);
-        //this.p.text(pit, 10 + i * 25, 10);
-        //this.p.text(t, 10 + i * 25, 30);
-      }
-    }
-    // add playhead cursor
-    this.cursor = this.elapsedTime / this.time * window;
-    this.p.stroke(255, 0, 0);
-    this.p.line(this.cursor, 0, this.cursor, this.h)
-    this.p.pop();
-  }
-
-  start(time){
-    this.time = time * 1000; // set the timer (convert seconds to msec)
-    this.startTime = this.p.millis(); // get current clock time
-    this.playing = true;
-  }
-
-  isFinished(){
-    this.elapsedTime = this.p.millis() - this.startTime; //time now v time started
-    if(this.elapsedTime > this.time){
-      this.playing = false; // time's up!
-      this.elapsedTime = 0; // reset to 0;
-      this.startTime = 0;
-      this.time = 0;
-    }
-    else this.playing = true;
-  }
-
-}
