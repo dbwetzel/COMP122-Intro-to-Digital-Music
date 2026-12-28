@@ -3,12 +3,14 @@
 const samplePlayers = [];
 const sequencePlayers = [];
 const markovPlayers = [];
+const vp_width = window.innerWidth;
 
 /** generate custom QR code leading to the hosted page (wherever it is) */
 console.log(parent.location.href);
 let qrLink = document.getElementById("QRLink");
-let thisPage = "https://editor.p5js.org/dbwetzel/full/3R_7_GCXQ";
- console.log("this page: " + thisPage);
+// let thisPage = "https://editor.p5js.org/dbwetzel/full/3R_7_GCXQ";
+let thisPage = parent.location.href;
+console.log("this page: " + thisPage);
 
 var qrcode = new QRCode(qrLink, { 
   text: thisPage,
