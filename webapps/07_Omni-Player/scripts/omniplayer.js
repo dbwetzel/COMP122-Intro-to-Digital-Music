@@ -171,6 +171,36 @@ getJsonFromUrl("JSON/beats.json").then((data) => {
   }
 })
 
+// Sample Players
+
+let samplerDiv = document.getElementById("samplePlayer");
+getJsonFromUrl("JSON/samples.json").then((data) => {
+  if (data){
+    // console.log("JSON sampler data: ", data);
+    if(checkObject(data, "sampler")){
+      console.log("sampler library looks OK");
+      // add graphs to samplePlayer section
+      for(let i = 0; i < data.length; i++){
+        let div = document.createElement("div");
+        div.style = "position:relative; display:flex; padding:2px";
+        let player = new p5(samplePlayer, div);
+        samplePlayers.push(player);
+        player.loadfromJSON(data[i]);
+        player.setPartNum(i);
+        player.setSample("samples/" + data[i].fileName);
+        samplerDiv.appendChild(div);
+        for (const child of div.children) {
+          child.style.visibility = "visible";
+        }
+      }
+    }
+  } else {
+    console.log("No Sampler file");
+  }
+})
+
+
+
 // Sequence Players
 
 let sequenceDiv = document.getElementById("sequences");
@@ -256,6 +286,15 @@ function checkObject(obj, _type){
       }
       break;
     case "sampler" :
+      if(Array.isArray(obj) && obj.length > 0){
+        for(let i = 0; i < obj.length; i++){
+          if(obj[i].hasOwnProperty("fileName")){
+            flag = true;
+          } else {
+            flag = false;
+          }
+        }
+      }
       break;
     case "synth" :
       if(Array.isArray(obj) && obj.length > 0){
