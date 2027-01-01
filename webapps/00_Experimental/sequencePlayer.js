@@ -1,12 +1,8 @@
 const seqPlayer = p => {
   var obj = {}; // sequence object
   var playButton, playTimer;
-  var loopButton, augButton, shift8nButton, upOctave, downOctave; // buttons
-  // var playButton;
   var part; //Tone.js Part reference
   var instrument = new Tone.PolySynth(Tone.Synth).toDestination(); // synth to use for this sequence
-  var container = null; // get containing div for this player instance
-  //var part; // reference to the playing part
   var proll; // piano roll rendering of sequence
   var volSlider; // volume slider for individual sequences
   var looping = false; // loop the sequence
@@ -16,10 +12,10 @@ const seqPlayer = p => {
   var playing = false;
   var timerGUI;
   var velocity = 1;
-  var name, playerDiv;
+  var name;
   var enabled = true; // only play if within view
   var LButton, AButton, SButton, OctupButton, OctdnButton, PButton;
-  let cnv = null; // P5 canvas
+  let cnv = null; // P5 canvas object
   let loopEnd = null;
 
   p.setObj = function(_obj){
@@ -72,13 +68,8 @@ const seqPlayer = p => {
   p.setup = function(){
     cnv = p.createCanvas(400, 90);
     cnv.style("visibility: visible;"); 
-    container = cnv.elt.parentElement; // get the div containing the canvas
-    if(container){
-      console.log("parent of cnv found");
-    } else {
-      console.log("no parent for cnv")
-    }
-    playButton = p.makePlayButton(15, 25, container);
+
+    playButton = p.makePlayButton(10, 25, cnv.elt.parentElement);
 
     // control play and stop actions
     // see also loop button actions
@@ -103,7 +94,6 @@ const seqPlayer = p => {
       }
     })
 
-    // playButton = new PlayButton(p, p.width/11, p.height/1.7);
     playTimer = new PlayTimer(p, p.width/11, p.height/2);
     proll = new PianoRoll(p, p.width/6, p.height/5, p.width/2.2, 48);
     // upOctave = new OctaveButton(p, p.width * 11/12, p.height/4, "up");

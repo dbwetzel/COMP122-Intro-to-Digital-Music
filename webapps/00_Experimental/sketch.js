@@ -1,5 +1,6 @@
 var newBox, playbutton;
 const seqPlayers = [];
+const mPlayers = [];
 
 const testSeq = [
   {
@@ -264,7 +265,349 @@ const testSeq = [
   }
 ]
 
-let pdiv = document.getElementById("testDiv");
+const testGraphs = [
+  {
+    "name": "bass",
+    "pitchSet": {
+      "state": "C3",
+      "matrix": {
+        "C3": [
+          "C3",
+          "E3",
+          "G3",
+          "E3"
+        ],
+        "B2": [
+          "C3",
+          "B2",
+          "C3"
+        ],
+        "E3": [
+          "E3",
+          "C3",
+          "B2",
+          "F3",
+          "G3"
+        ],
+        "F3": [
+          "F3",
+          "F3",
+          "G3",
+          "E3",
+          "C3"
+        ],
+        "G3": [
+          "G3",
+          "G3",
+          "B2",
+          "C3"
+        ]
+      }
+    },
+    "rhythmSet": {
+      "state": "4n",
+      "matrix": {
+        "4n": [
+          "4n",
+          "4n",
+          "8n",
+          "8n",
+          "8n."
+        ],
+        "8n": [
+          "8n",
+          "8n",
+          "8n.",
+          "8n.",
+          "8n.",
+          "4n"
+        ],
+        "8n.": [
+          "8n",
+          "16n",
+          "16n",
+          "16n",
+          "8n.",
+          "8n.",
+          "8n.",
+          "8n.",
+          "8n."
+        ],
+        "16n": [
+          "16n",
+          "16n",
+          "16n",
+          "16n",
+          "8n.",
+          "4n",
+          "4n",
+          "16n"
+        ]
+      }
+    },
+    "number": 0
+  },
+  {
+    "name": "twinkle, twinkle",
+    "pitchSet": {
+      "state": "C4",
+      "matrix": {
+        "C4": [
+          "C4",
+          "G4"
+        ],
+        "G4": [
+          "G4",
+          "A4",
+          "F4"
+        ],
+        "A4": [
+          "A4",
+          "G4"
+        ],
+        "F4": [
+          "F4",
+          "E4"
+        ],
+        "E4": [
+          "E4",
+          "D4"
+        ],
+        "D4": [
+          "D4",
+          "C4"
+        ]
+      }
+    },
+    "rhythmSet": {
+      "state": "4n",
+      "matrix": {
+        "4n": [
+          "4n",
+          "4n",
+          "1n",
+          "2n",
+          "4n."
+        ],
+        "8n": [
+          "8n",
+          "8n.",
+          "16n",
+          "4n"
+        ],
+        "8n.": [
+          "8n.",
+          "8n.",
+          "8n.",
+          "16n",
+          "16n",
+          "8n"
+        ],
+        "16n": [
+          "16n",
+          "16n",
+          "16n",
+          "16n",
+          "16n",
+          "8n",
+          "8n.",
+          "4n"
+        ],
+        "2n": [
+          "2n",
+          "4n",
+          "4n.",
+          "8n",
+          "1n",
+          "4n"
+        ],
+        "1n": [
+          "2n"
+        ],
+        "4n.": [
+          "4n.",
+          "8n",
+          "8n",
+          "8n"
+        ]
+      }
+    },
+    "number": 1
+  },
+  {
+    "name": "descant",
+    "pitchSet": {
+      "state": "C4",
+      "matrix": {
+        "C4": [
+          "C4",
+          "C5",
+          "D5"
+        ],
+        "C5": [
+          "C4",
+          "C5",
+          "C5",
+          "D5",
+          "D5",
+          "D5",
+          "E5",
+          "D5",
+          "F5"
+        ],
+        "D5": [
+          "D5",
+          "F5",
+          "C5",
+          "B4",
+          "F5",
+          "E5"
+        ],
+        "B4": [
+          "B4",
+          "C5",
+          "C5"
+        ],
+        "F5": [
+          "F5",
+          "D5",
+          "C5",
+          "E5"
+        ],
+        "E5": [
+          "E5",
+          "D5",
+          "C5",
+          "B4"
+        ]
+      }
+    },
+    "rhythmSet": {
+      "state": "4n",
+      "matrix": {
+        "4n": [
+          "4n",
+          "4n.",
+          "2n",
+          "8n"
+        ],
+        "4n.": [
+          "4n.",
+          "4n.",
+          "8n",
+          "8n"
+        ],
+        "2n": [
+          "2n",
+          "2n",
+          "8n",
+          "4n.",
+          "4n",
+          "1n"
+        ],
+        "8n": [
+          "8n",
+          "4n.",
+          "4n.",
+          "2n",
+          "4n"
+        ],
+        "1n": [
+          "1n",
+          "2n",
+          "4n"
+        ]
+      }
+    },
+    "number": 2
+  },
+  {
+    "name": "rising star",
+    "pitchSet": {
+      "state": "C4",
+      "matrix": {
+        "C4": [
+          "C4",
+          "D4"
+        ],
+        "D4": [
+          "D4",
+          "E4"
+        ],
+        "E4": [
+          "E4",
+          "F4"
+        ],
+        "F4": [
+          "F4",
+          "G4"
+        ],
+        "G4": [
+          "G4",
+          "A4",
+          "C4"
+        ],
+        "A4": [
+          "A4",
+          "G4"
+        ]
+      }
+    },
+    "rhythmSet": {
+      "state": "4n",
+      "matrix": {
+        "4n": [
+          "4n",
+          "2n",
+          "4n.",
+          "8n"
+        ],
+        "2n": [
+          "2n",
+          "4n.",
+          "8n",
+          "4n"
+        ],
+        "4n.": [
+          "4n.",
+          "4n.",
+          "4n.",
+          "8n",
+          "16n",
+          "8n.",
+          "8n.",
+          "8n"
+        ],
+        "8n": [
+          "8n",
+          "8n",
+          "16n",
+          "8n.",
+          "8n."
+        ],
+        "8n.": [
+          "8n.",
+          "8n.",
+          "8n.",
+          "16n"
+        ],
+        "16n": [
+          "16n",
+          "16n",
+          "16n",
+          "16n",
+          "16n",
+          "16n",
+          "8n",
+          "4n"
+        ]
+      }
+    },
+    "number": 3
+  }
+]
+
+let seqdiv = document.getElementById("seqDiv");
 
 for(let i = 0; i < testSeq.length; i++){
   let div = document.createElement("div");
@@ -274,8 +617,24 @@ for(let i = 0; i < testSeq.length; i++){
   player.setObj(testSeq[i]);
   //player.setPartNum(i);
   //player.setSample("samples/" + data[i].fileName);
-  pdiv.appendChild(div);
-  for (const child of pdiv.children) {
+  seqdiv.appendChild(div);
+  for (const child of seqdiv.children) {
+    child.style.visibility = "visible";
+  }
+}
+
+let markovdiv = document.getElementById("markovDiv");
+
+for(let i = 0; i < testGraphs.length; i++){
+  let div = document.createElement("div");
+  div.style = "position:relative; display:flex; padding:2px";
+  let player = new p5(mPlayer, div);
+  mPlayers.push(player);
+  player.setGraph(testGraphs[i]);
+  //player.setPartNum(i);
+  //player.setSample("samples/" + data[i].fileName);
+  markovdiv.appendChild(div);
+  for (const child of markovdiv.children) {
     child.style.visibility = "visible";
   }
 }
