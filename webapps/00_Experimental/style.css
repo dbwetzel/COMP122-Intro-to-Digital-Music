@@ -1,0 +1,151 @@
+html, body {
+  margin: 0;
+  padding: 0;
+}
+canvas {
+  display: block;
+}
+
+/*
+* Wrapper for the "playstop" button
+*/
+.toggle {
+  position: absolute;
+  display: inline-block;
+  width: 100px;
+  height: 34px;
+}
+
+.toggle input{
+  display: none;
+}
+
+/**
+"playstop" is a checkbox that operates 
+as a play/stop button for music objects
+*/
+.playstop {
+  position: absolute;
+  cursor: pointer;
+  width: 40px;
+  height: 40px; 
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #047002;
+  border-radius: 50%; 
+}
+
+.playstop:before {
+  position: absolute;
+  content: "";
+  height: 25px;
+  width: 25px;
+  left: 10px;
+  bottom: 8px;
+/*  clip-path: polygon(0% 0%, 100% 50%, 0% 100%);*/
+  clip-path: shape(
+    from 90% 45%,
+    curve to 90% 55% with 100% 50%,   /* Right rounded tip */
+    line to 10% 95%,
+    curve to 0% 90% with 0% 100%,     /* Bottom-left rounded corner */
+    line to 0% 10%,
+    curve to 10% 5% with 0% 0%,       /* Top-left rounded corner */
+    close
+  );;
+  background-color: #FFF;
+  /*transition: 0.1s;*/
+
+}
+
+input:checked + .playstop {
+  background-color: rgb(172, 1, 1);
+}
+
+input:checked + .playstop:before {
+  /*currently playing; show as red stop button*/
+  height: 20px;
+  width: 20px;
+  border-radius: 2px; 
+  clip-path: none;
+  bottom: 10px;
+}
+
+/********** Range Input Styles **********/
+/*Range Reset*/
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  width: 15rem;
+  height: 0px;
+  padding: 2px;
+}
+
+/* Removes default focus */
+input[type="range"]:focus {
+  outline: none;
+}
+
+/***** Chrome, Safari, Opera and Edge Chromium styles *****/
+/* slider track */
+input[type="range"]::-webkit-slider-runnable-track {
+  background-color: #ffffff;
+  border-radius: 0.25rem;
+  height: 0.25rem;
+}
+
+/* slider thumb */
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  /* Override default look */
+  appearance: none;
+  margin-top: -0.5rem;
+  /* Centers thumb on the track */
+
+  /*custom styles*/
+  background-color: #a0144f;
+  height: 1.1rem;
+  width: 0.8rem;
+  border-radius: 10px;
+
+}
+
+input[type="range"]:focus::-webkit-slider-thumb {
+  border: 1px solid #a8a8a8;
+  outline: 1px solid #292d35;
+  outline-offset: 0.02rem;
+}
+
+/******** Firefox styles ********/
+/* slider track */
+input[type="range"]::-moz-range-track {
+  background-color: #ffffff;
+  border-radius: 0.25rem;
+  height: 0.25rem;
+  margin-top: -0.5rem;
+  padding: 0px;
+}
+
+/* slider thumb */
+input[type="range"]::-moz-range-thumb {
+  border: none;
+  /*Removes extra border that FF applies*/
+  border-radius: 10;
+  margin-top: -.5rem;
+  /*Removes default border-radius that FF applies*/
+
+  /*custom styles*/
+  background-color: #a0144f;
+  height: 1rem;
+  width: 1rem;
+  padding: 0px;
+}
+
+input[type="range"]:focus::-moz-range-thumb {
+  border: 1px solid #a8a8a8;
+  outline: 1px solid #292d35;
+  outline-offset: 0.02rem;
+}
