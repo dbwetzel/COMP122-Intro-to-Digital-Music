@@ -54,6 +54,10 @@ class SimplePlayButton{
   }
 }
 
+/**
+ * deprecated play P5 button; 
+ * replaced with CSS styled HTML button (.playstop) for mobile accessibility
+ */
 class PlayButton {
   constructor(_p, _x, _y){
     this.p = _p; // P5 object reference
@@ -243,6 +247,9 @@ class LoopButton{
   }
 }
 
+/**
+ * graphic display for sequence player
+ */
 class PianoRoll {
   constructor(_p, _x, _y, _w, _h){
     this.p = _p;
@@ -430,6 +437,9 @@ class mMatrixSelect {
   }
 }
 
+/**
+ * node button for markov editor
+ */
 class mButton {
   constructor(_p, X, Y, _lbl) {
     this.p = _p; // P5 object reference
@@ -487,6 +497,9 @@ class mButton {
   }
 }
 
+/**
+ * vertical fader for markov player
+ */
 class mSlider {
   constructor(_p, X, Y) {
     this.p = _p;
@@ -544,6 +557,9 @@ class mSlider {
   }
 }
 
+/**
+ * mute button for markov player
+ */
 class mMuteButton {
   constructor(_p, _x, _y) {
     this.p = _p; // P5 object reference
